@@ -322,9 +322,6 @@ Bind a host-owned `<mat-paginator>` so the table uses it instead of its built-in
 
 > **Note (external + server with an OnPush host):** the table sets the external paginator's `length`/`pageIndex` imperatively and marks itself for check. If your host component uses `ChangeDetectionStrategy.OnPush` and the external paginator is a sibling, you may need to trigger change detection in the host (e.g. inject `ChangeDetectorRef` and call `markForCheck()` after the page loads) for the paginator's range label to refresh. The built-in paginator and client-data cases are unaffected.
 
-Публикация новой версии
-run publish.bat
-
 ## Row config & styling
 
 Style header, body, and total rows independently via a uniform trio, each with a `styleCfg`.
@@ -341,7 +338,7 @@ tableConfig: TableConfig<ReportRow> = {
 
   // body rows — per-row style/class hooks + click highlight + configurable hover overlay
   bodyRowCfg: {
-    clickCfg: {
+    highlightCfg: {
       styleCfg: { style: StyleBuilder.Row.builder().background('blue').color('red') },
       cancelable: true,           // second click deselects
     },
