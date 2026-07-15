@@ -23,6 +23,7 @@ import {NgxAurExtraHeaderBottomDefDirective} from './directive/ngx-aur-extra-hea
 import {NgxAurHeaderCellDefDirective} from './directive/ngx-aur-header-cell-def.directive';
 import {MatMenuModule} from "@angular/material/menu";
 import {IconViewComponent} from "./components/icon-view/icon-view.component";
+import {RouterModule} from '@angular/router';
 
 
 @NgModule({
@@ -53,6 +54,7 @@ import {IconViewComponent} from "./components/icon-view/icon-view.component";
     MatCheckboxModule,
     MatFormFieldModule,
     MatMenuModule,
+    RouterModule,
   ],
   exports: [
     NgxAurMatTableComponent,

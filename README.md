@@ -436,6 +436,40 @@ bodyRowCfg: {
 
 > Removed in 19.15.0 (breaking): `[highlight]`/`HighlightContainer`, `clickCfg.cancelable`, `clickCfg.styleCfg` — use `highlightCfg` / `[(highlightedRow)]`.
 
+## Ссылочная строка (`bodyRowCfg.rowLinkCfg`)
+
+Строка ведёт себя как настоящая ссылка: **Ctrl/⌘+клик** и **средняя кнопка** открывают запись
+в новой вкладке, браузер показывает целевой URL при наведении, обычный клик делает SPA-переход
+через Angular `RouterLink`. В навигационных data-ячейках рендерятся настоящие `<a routerLink>`.
+
+```ts
+bodyRowCfg: {
+  rowLinkCfg: {
+    routerLink: row => ['/', 'main', 'units', row.rowSrc.id],
+    state:      row => ({ transition: true }),
+  }
+}
+```
+
+| Поле | Тип | Назначение |
+|---|---|---|
+| `routerLink` | `(row) => any[] \| string \| null \| undefined` | Команды перехода (от `row.rowSrc`). `null`/`[]` → строка без ссылки (обычное поведение клика). |
+| `state` | `(row) => object` | Router `state` (`[state]` на якоре). |
+| `queryParams` | `(row) => object` | `queryParams` (`[queryParams]` на якоре). |
+| `includeColumns` | `string[]` | Добавить кастомные (`ngxAurCellDef`) data-колонки в навигационные (контент должен быть не интерактивным). |
+| `excludeColumns` | `string[]` | Убрать конкретные data-колонки из навигационных. |
+| `ariaLabel` | `(row) => string` | Accessible name единственной фокусируемой ссылки строки. |
+| `enable` | `boolean` | `false` выключает. |
+
+Все callback'и принимают `TableRow<T>`; до исходного объекта — через `row.rowSrc`.
+
+По умолчанию навигационны все встроенные data-ячейки; `selection`/`action`/`drag` и кастомные
+`ngxAurCellDef`-ячейки переход не запускают. Для ссылочной строки side-effect'ы клика (`rowClick`,
+а также highlight/expand в режиме `row-click`) подавляются — управляйте highlight/expand через
+режимы `controlled`/`manual` (хост ставит активную строку по маршруту).
+
+> Требует `@angular/router` (peerDependency) — есть в любом Angular-приложении.
+
 ### Migration from pre-19.1.0
 
 ```ts

@@ -162,3 +162,16 @@
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+/* ссылочная строка (rowLinkCfg): якорь невизуален — строка выглядит как раньше */
+.aur-mat-table a.aur-row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+/* видимый фокус клавиатурной навигации на фокусируемом якоре (WCAG 2.4.7) */
+.aur-mat-table a.aur-row-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

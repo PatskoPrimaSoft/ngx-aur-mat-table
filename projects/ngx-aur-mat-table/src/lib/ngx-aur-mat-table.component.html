@@ -389,18 +389,35 @@
               [style.--aur-cell-padding-left]="columnConfig.size?.paddingLeft"
               [style.--aur-cell-padding-right]="columnConfig.size?.paddingRight"
               [ngClass]="_alignClass[columnConfig.key]">
-            <!-- кастомный шаблон ячейки (ngxAurCellDef) имеет приоритет над valueView -->
-            <ng-container *ngIf="_cellTemplates.get(columnConfig.key) as cellTpl; else builtinCell">
-              <ng-container *ngTemplateOutlet="cellTpl; context: cellCtx(element, columnConfig.key)"></ng-container>
-            </ng-container>
-            <ng-template #builtinCell>
-              <!-- колонки без valueView минуют компоненты ячейки: лёгкий span дешевле пары компонентов с обёртками -->
-              <lib-column-view *ngIf="columnConfig.valueView; else plainCell"
-                               [config]="tableView[element.rowId]?.get(columnConfig.key)"
-                               [value]="element | dataPropertyGetter: columnConfig.key">
-              </lib-column-view>
-              <ng-template #plainCell>
-                <span class="aur-plain-cell">{{ element | dataPropertyGetter: columnConfig.key }}</span>
+            <!-- ссылочная строка: навигационные data-ячейки оборачиваются в <a routerLink>;
+                 первая нав-ячейка — единственный tab-стоп (tabindex=0 + aria-label). -->
+            <a *ngIf="rowLinkProvider.isNav(columnConfig.key) && rowLinkProvider.hasLink(element); else cellNoLink"
+               class="aur-row-link"
+               [routerLink]="rowLinkProvider.target(element)"
+               [state]="rowLinkProvider.state(element)"
+               [queryParams]="rowLinkProvider.queryParams(element)"
+               [attr.tabindex]="rowLinkProvider.isPrimary(columnConfig.key) ? 0 : -1"
+               [attr.aria-label]="rowLinkProvider.isPrimary(columnConfig.key) ? rowLinkProvider.ariaLabel(element) : null">
+              <ng-container *ngTemplateOutlet="cellInner; context: {element: element, columnConfig: columnConfig}"></ng-container>
+            </a>
+            <ng-template #cellNoLink>
+              <ng-container *ngTemplateOutlet="cellInner; context: {element: element, columnConfig: columnConfig}"></ng-container>
+            </ng-template>
+
+            <!-- содержимое ячейки: кастомный шаблон (ngxAurCellDef) имеет приоритет над valueView -->
+            <ng-template #cellInner let-element="element" let-columnConfig="columnConfig">
+              <ng-container *ngIf="_cellTemplates.get(columnConfig.key) as cellTpl; else builtinCell">
+                <ng-container *ngTemplateOutlet="cellTpl; context: cellCtx(element, columnConfig.key)"></ng-container>
+              </ng-container>
+              <ng-template #builtinCell>
+                <!-- колонки без valueView минуют компоненты ячейки: лёгкий span дешевле пары компонентов -->
+                <lib-column-view *ngIf="columnConfig.valueView; else plainCell"
+                                 [config]="tableView[element.rowId]?.get(columnConfig.key)"
+                                 [value]="element | dataPropertyGetter: columnConfig.key">
+                </lib-column-view>
+                <ng-template #plainCell>
+                  <span class="aur-plain-cell">{{ element | dataPropertyGetter: columnConfig.key }}</span>
+                </ng-template>
               </ng-template>
             </ng-template>
           </td>
@@ -466,7 +483,7 @@
             *matRowDef="let row; columns: _displayColumns;"
             (click)="handleRowClick(row)"
             (keydown)="handleRowKeydown($event, row)"
-            [attr.tabindex]="_rowsInteractive ? 0 : null"
+            [attr.tabindex]="rowTabindex(row)"
             [attr.aria-current]="highlighted === row.rowSrc ? 'true' : null"
             (mouseenter)="onRowEnter(row)"
             (mouseleave)="onRowLeave(row)"

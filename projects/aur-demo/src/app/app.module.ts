@@ -82,6 +82,14 @@ import {
 import {
   TableWithManualServerPaginationComponent
 } from "./table-with-manual-server-pagination/table-with-manual-server-pagination.component";
+import { RouterModule, Routes } from '@angular/router';
+import { TableRowLinkComponent } from './table-row-link/table-row-link.component';
+import { RowLinkDetailComponent } from './table-row-link/row-link-detail.component';
+
+const DEMO_ROUTES: Routes = [
+  { path: '', children: [] },                                          // no-op для стартового URL
+  { path: 'rl-detail/:id', component: RowLinkDetailComponent },
+];
 
 @NgModule({
   declarations: [
@@ -126,7 +134,9 @@ import {
     TableWithRowStyleComponent,
     TableWithCellTemplateComponent,
     TableWithHeaderCellTemplateComponent,
-    TableWithMultipleActionsComponent
+    TableWithMultipleActionsComponent,
+    TableRowLinkComponent,
+    RowLinkDetailComponent
   ],
   imports: [
     BrowserModule,
@@ -143,6 +153,7 @@ import {
     MatIcon,
     MatDivider,
     MatPaginatorModule,
+    RouterModule.forRoot(DEMO_ROUTES, { useHash: true }),
   ],
   providers: [],
   bootstrap: [AppComponent]

@@ -36,6 +36,7 @@ import {PaginationProvider, PaginationProviderDummy} from "./providers/Paginatio
 import {TableRowsFactory} from "./factories/TableRowsFactory";
 import {DisplayColumnsFactory} from "./factories/DisplayColumnsFactory";
 import {TotalRowProvider, TotalRowProviderDummy} from "./providers/TotalRowProvider";
+import { RowLinkProvider, RowLinkProviderDummy } from './providers/RowLinkProvider';
 import {NgxAurFilters} from "./filters/NgxAurFilters";
 import {NgxAurMatTablePublic} from "./ngx-aur-mat-table-public";
 import {OffsetUtil} from "./utils/offset.util";
@@ -277,6 +278,8 @@ export class NgxAurMatTableComponent<T> implements OnInit, OnChanges, AfterConte
 
   totalRowProvider: TotalRowProvider<T> = new TotalRowProviderDummy();
 
+  rowLinkProvider: RowLinkProvider<T> = new RowLinkProviderDummy<T>();
+
   highlighted: T | undefined;
 
   /** Состояние раскрытия detail-строк: ключ идентичности → исходный объект (rowSrc). */
@@ -431,6 +434,8 @@ export class NgxAurMatTableComponent<T> implements OnInit, OnChanges, AfterConte
         console.warn(`[aur-mat-table] ngxAurCellDef="${def.key}" не соответствует ни одной колонке.`);
       }
     });
+    // navKeys зависят от кастомных ключей (custom-ячейки навигационны только через includeColumns)
+    this.rowLinkProvider.init(this._displayColumns, new Set(this._cellTemplates.keys()));
   }
 
   /**
@@ -627,6 +632,10 @@ export class NgxAurMatTableComponent<T> implements OnInit, OnChanges, AfterConte
     // Фаза 2: anchor before/after — все возможные якоря (data, спец, action-start/end) уже на местах.
     // До построения extra-header/detail-ремапа (ниже), чтобы они охватили финальный порядок.
     this.rowActionsProvider.applyAnchors(this._displayColumns);
+
+    // rowLink после applyAnchors: primary-колонка выбирается по финальному порядку _displayColumns
+    this.rowLinkProvider = RowLinkProvider.create(this.tableConfig)
+      .init(this._displayColumns, new Set(this._cellTemplates.keys()));
 
     this.emitFilteredValues();
 
@@ -928,6 +937,12 @@ export class NgxAurMatTableComponent<T> implements OnInit, OnChanges, AfterConte
   onRowEnter(row: TableRow<T>) { this.hovered = row; }
   onRowLeave(row: TableRow<T>) { if (this.hovered === row) this.hovered = null; }
 
+  /** tabindex строки: у ссылочной строки фокус держит якорь (null на <tr>); иначе штатно. */
+  rowTabindex(row: TableRow<T>): 0 | null {
+    if (this.rowLinkProvider.isLinkRow(row)) return null;
+    return this._rowsInteractive ? 0 : null;
+  }
+
   /** [style] для <tr> тела: base -> overlay наведения -> overlay подсветки (побеждает подсветка). */
   rowStyle(row: TableRow<T>): string | null {
     let acc: StyleBuilder.Row | string | null = this.rowStyles[row.rowId]?.style ?? null;
@@ -991,6 +1006,10 @@ export class NgxAurMatTableComponent<T> implements OnInit, OnChanges, AfterConte
     // clickCfg.enable: false — строка полностью неинтерактивна (Group 2 opt-out):
     // ни rowClick, ни highlight, ни авто-раскрытие. Покрывает и клавиатуру (handleRowKeydown делегирует сюда).
     if (this.tableConfig.bodyRowCfg?.clickCfg?.enable === false) return;
+
+    // Ссылочная строка: навигацию выполняет якорь (<a routerLink>);
+    // rowClick/highlight/expand по клику подавляем. Строки без ссылки идут дальше штатно.
+    if (this.rowLinkProvider.isLinkRow(row)) return;
 
     const mode = this.tableConfig.bodyRowCfg?.highlightCfg?.mode ?? 'row-click';
     const cancelable = this.resolvedHighlightCancelable();

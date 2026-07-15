@@ -119,6 +119,8 @@ export interface BodyRowConfig<T> {
   styleCfg?: BodyStyleConfig<T>;
   /** Подсветка строки: режим владения, cancelable, выделенный styling contract. */
   highlightCfg?: HighlightConfig<T>;
+  /** Ссылочная строка: строка ведёт себя как настоящая ссылка (<a routerLink>). */
+  rowLinkCfg?: RowLinkConfig<T>;
 }
 
 export interface HighlightConfig<T = any> {
@@ -151,6 +153,47 @@ export interface HighlightStyleConfig<T = any> {
   class?: RowValue<T, string | null>;
   /** Инлайн-стиль; StyleBuilder.Row | строка, либо (row) => то же. */
   style?: RowValue<T, StyleBuilder.Row | string>;
+}
+
+/**
+ * Ссылочная строка: строка ведёт себя как настоящая ссылка (`<a routerLink>`).
+ * Якоря рендерятся в навигационных data-ячейках; поддерживаются Ctrl/middle-click
+ * (новая вкладка), превью URL и SPA-переход через Angular RouterLink. Строго opt-in:
+ * без rowLinkCfg строка ведёт себя как раньше. Требует `@angular/router` (peerDependency).
+ */
+export interface RowLinkConfig<T = any> {
+  /**
+   * RouterLink-команды для строки (как первый аргумент router.navigate / [routerLink]).
+   * Вычисляется от row.rowSrc. Возврат null | undefined | [] → строка БЕЗ ссылки
+   * (обычная строка со штатным поведением клика: rowClick/highlight/expand работают).
+   */
+  routerLink: (row: TableRow<T>) => any[] | string | null | undefined;
+
+  /** Router state ([state] на якоре). Вычисляется от row.rowSrc. */
+  state?: (row: TableRow<T>) => Record<string, any>;
+
+  /** queryParams ([queryParams] на якоре). Вычисляется от row.rowSrc. */
+  queryParams?: (row: TableRow<T>) => Record<string, any>;
+
+  /**
+   * Добавить кастомные data-колонки (с ngxAurCellDef) в навигационные по ключу.
+   * Автор ручается, что контент такой ячейки НЕ интерактивен (внутри нет кнопок/ссылок/
+   * контролов) — иначе вложенный интерактив (невалидный HTML). Спец-колонки
+   * (index/timeline/selection/action/drag) через includeColumns в v1 не поддерживаются.
+   */
+  includeColumns?: string[];
+
+  /** Убрать конкретные встроенные data-колонки из навигационных по ключу. */
+  excludeColumns?: string[];
+
+  /**
+   * aria-label единственной фокусируемой ссылки строки. Вычисляется от row.rowSrc.
+   * По умолчанию accessible name берётся из текста первой навигационной ячейки.
+   */
+  ariaLabel?: (row: TableRow<T>) => string;
+
+  /** Включить. По умолчанию включено, когда задан rowLinkCfg; false выключает. */
+  enable?: boolean;
 }
 
 export interface ExtendedRowConfig {
