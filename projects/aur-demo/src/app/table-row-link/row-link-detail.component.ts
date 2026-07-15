@@ -8,7 +8,8 @@ import { ActivatedRoute } from '@angular/router';
     <div class="rl-detail" style="margin-top:12px;padding:12px;border:1px solid #ccc;border-radius:6px;">
       <b>Unit #{{ id }}</b>
       <span *ngIf="stateName"> — из router state: {{ stateName }}</span>
-    </div>`,
+    </div>
+    <p><a routerLink="/demo/table-row-link">← Назад к таблице</a></p>`,
 })
 export class RowLinkDetailComponent implements OnInit {
   id: string | null = null;

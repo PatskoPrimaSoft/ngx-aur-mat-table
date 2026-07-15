@@ -59,9 +59,16 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "projects/aur-demo/src/favicon.ico",
-              "projects/aur-demo/src/assets"
+              "projects/aur-demo/src/assets",
+              {
+                "glob": "**/*.{ts,html,scss}",
+                "input": "projects/aur-demo/src/app",
+                "output": "demo-src",
+                "ignore": ["**/*.spec.ts"]
+              }
             ],
             "styles": [
+              "node_modules/highlight.js/styles/github.css",
               "@angular/material/prebuilt-themes/indigo-pink.css",
               "projects/aur-demo/src/styles.scss"
             ],
@@ -116,12 +123,14 @@
           "options": {
             "polyfills": "projects/aur-demo/src/polyfills.ts",
             "tsConfig": "projects/aur-demo/tsconfig.spec.json",
+            "karmaConfig": "projects/aur-demo/karma.conf.js",
             "inlineStyleLanguage": "scss",
             "assets": [
               "projects/aur-demo/src/favicon.ico",
               "projects/aur-demo/src/assets"
             ],
             "styles": [
+              "node_modules/highlight.js/styles/github.css",
               "projects/aur-demo/src/styles.scss"
             ],
             "scripts": []

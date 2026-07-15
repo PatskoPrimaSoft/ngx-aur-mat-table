@@ -1,5 +1,6 @@
 import {NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
+import {provideHttpClient} from '@angular/common/http';
 import {AppComponent} from './app.component';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {
@@ -11,7 +12,6 @@ import {ComplexObjectComponent} from './complex-object/complex-object.component'
 
 import {SimpleTableComponent} from "./simple-table/simple-table.component";
 import {TableWithActionsComponent} from './with-actions/table-with-actions/table-with-actions.component';
-import {MatTabsModule} from "@angular/material/tabs";
 import {ActionsBeforeComponent} from './with-actions/actions-before/actions-before.component';
 import {TableWithPaginationComponent} from './table-with-pagination/table-with-pagination.component';
 import {TableWithSelectionComponent} from './table-with-selection/table-with-selection.component';
@@ -82,14 +82,12 @@ import {
 import {
   TableWithManualServerPaginationComponent
 } from "./table-with-manual-server-pagination/table-with-manual-server-pagination.component";
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { TableRowLinkComponent } from './table-row-link/table-row-link.component';
 import { RowLinkDetailComponent } from './table-row-link/row-link-detail.component';
-
-const DEMO_ROUTES: Routes = [
-  { path: '', children: [] },                                          // no-op для стартового URL
-  { path: 'rl-detail/:id', component: RowLinkDetailComponent },
-];
+import { DEMO_ROUTES } from './demos/demos.routes';
+import { DemoIndexComponent } from './demo-index/demo-index.component';
+import { DemoLayoutComponent } from './demo-layout/demo-layout.component';
 
 @NgModule({
   declarations: [
@@ -142,7 +140,6 @@ const DEMO_ROUTES: Routes = [
     BrowserModule,
     NgxAurMatTableModule,
     BrowserAnimationsModule,
-    MatTabsModule,
     MatChipsModule,
     FormsModule,
     MatInputModule,
@@ -153,9 +150,13 @@ const DEMO_ROUTES: Routes = [
     MatIcon,
     MatDivider,
     MatPaginatorModule,
+    DemoIndexComponent,
+    DemoLayoutComponent,
     RouterModule.forRoot(DEMO_ROUTES, { useHash: true }),
   ],
-  providers: [],
+  providers: [
+    provideHttpClient()
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
