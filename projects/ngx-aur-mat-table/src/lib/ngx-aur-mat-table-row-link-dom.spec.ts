@@ -40,6 +40,23 @@ class Host {
 
 @Component({
   standalone: false,
+  // div-обёртка: шаблон отличается от HostExclude — иначе NG0912 (коллизия component ID)
+  template: `<div><aur-mat-table #t [tableConfig]="cfg" [tableData]="data"></aur-mat-table></div>`,
+})
+class HostAlign {
+  @ViewChild('t') table!: NgxAurMatTableComponent<U>;
+  cfg: TableConfig<U> = {
+    columnsCfg: [
+      { key: 'name', name: 'Имя', valueConverter: v => v.name },
+      { key: 'age', name: 'Возраст', valueConverter: v => String(v.age), align: 'right' },
+    ],
+    bodyRowCfg: { rowLinkCfg: { routerLink: r => ['/u', r.rowSrc.id] } },
+  };
+  data: U[] = [{ id: 5, name: 'Alice', age: 30 }];
+}
+
+@Component({
+  standalone: false,
   template: `<aur-mat-table #t [tableConfig]="cfg" [tableData]="data"></aur-mat-table>`,
 })
 class HostExclude {
@@ -80,7 +97,7 @@ describe('NgxAurMatTable rowLinkCfg — DOM/рендер', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NgxAurMatTableModule, NoopAnimationsModule, RouterTestingModule],
-      declarations: [Host, HostExclude, HostCustom],
+      declarations: [Host, HostAlign, HostExclude, HostCustom],
     }).compileComponents();
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
@@ -150,6 +167,36 @@ describe('NgxAurMatTable rowLinkCfg — DOM/рендер', () => {
     const f = TestBed.createComponent(HostExclude);
     f.detectChanges();
     expect(anchors(firstRow(f.nativeElement)).length).toBe(1);
+  });
+
+  // ---- геометрия якоря: ссылка должна покрывать всю кликабельную область ячейки ----
+
+  it('якорь заполняет всю высоту и ширину ячейки (нет мёртвых зон)', () => {
+    const td = firstRow().querySelector('td.mat-mdc-cell') as HTMLElement;
+    const a = td.querySelector('a.aur-row-link') as HTMLElement;
+    const aR = a.getBoundingClientRect();
+    const cs = getComputedStyle(td);
+    const contentH = td.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const contentW = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    expect(aR.height).toBeGreaterThanOrEqual(contentH - 1);
+    expect(aR.width).toBeGreaterThanOrEqual(contentW - 1);
+  });
+
+  it('растянутый якорь не увеличивает высоту строки (остаётся в пределах токена 52px)', () => {
+    const h = firstRow().getBoundingClientRect().height;
+    expect(h).toBeLessThanOrEqual(53); // 52px токен + до 1px схлопнутых границ
+    expect(h).toBeGreaterThanOrEqual(51);
+  });
+
+  it('align right: контент нав-ячейки остаётся прижат вправо', () => {
+    const f = TestBed.createComponent(HostAlign);
+    f.detectChanges();
+    const td = firstRow(f.nativeElement).querySelectorAll('td.mat-mdc-cell')[1] as HTMLElement;
+    expect(td.querySelector('a.aur-row-link')).toBeTruthy();
+    const span = td.querySelector('.aur-plain-cell') as HTMLElement;
+    const cs = getComputedStyle(td);
+    const contentRight = td.getBoundingClientRect().right - parseFloat(cs.paddingRight);
+    expect(Math.abs(span.getBoundingClientRect().right - contentRight)).toBeLessThanOrEqual(1.5);
   });
 
   it('кастомная ячейка (ngxAurCellDef) без includeColumns — без якоря; name — с якорем', () => {

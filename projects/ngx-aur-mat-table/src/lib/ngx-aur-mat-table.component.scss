@@ -163,13 +163,28 @@
   outline-offset: -2px;
 }
 
-/* ссылочная строка (rowLinkCfg): якорь невизуален — строка выглядит как раньше */
+/* ссылочная строка (rowLinkCfg): якорь невизуален — строка выглядит как раньше.
+   height:1px на td делает высоту ячейки определённой, чтобы height:100% якоря
+   растянул ссылку на всю ячейку — без мёртвых зон для cursor/Ctrl/middle-click;
+   фактическая высота ячейки остаётся высотой строки (height у td — это минимум) */
+.aur-mat-table td.aur-row-link-cell {
+  height: 1px;
+}
 .aur-mat-table a.aur-row-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  /* подстраховка, если height:100% внутри td не резолвится: минимум — высота
+     строки-токена; -2px, чтобы схлопнутые границы не растили строку */
+  min-height: calc(var(--mat-table-row-item-container-height, 52px) - 2px);
   color: inherit;
   text-decoration: none;
   outline: none;
 }
+/* text-align td не двигает flex-детей — выравнивание колонок переносим на justify-content */
+.aur-mat-table td.aur-align-center a.aur-row-link { justify-content: center; }
+.aur-mat-table td.aur-align-right a.aur-row-link { justify-content: flex-end; }
 /* видимый фокус клавиатурной навигации на фокусируемом якоре (WCAG 2.4.7) */
 .aur-mat-table a.aur-row-link:focus-visible {
   outline: 2px solid currentColor;

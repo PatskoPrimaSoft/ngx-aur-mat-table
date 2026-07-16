@@ -388,7 +388,8 @@
               [class.aur-col-fit]="columnConfig.size?.fit"
               [style.--aur-cell-padding-left]="columnConfig.size?.paddingLeft"
               [style.--aur-cell-padding-right]="columnConfig.size?.paddingRight"
-              [ngClass]="_alignClass[columnConfig.key]">
+              [ngClass]="_alignClass[columnConfig.key]"
+              [class.aur-row-link-cell]="rowLinkProvider.isNav(columnConfig.key) && rowLinkProvider.hasLink(element)">
             <!-- ссылочная строка: навигационные data-ячейки оборачиваются в <a routerLink>;
                  первая нав-ячейка — единственный tab-стоп (tabindex=0 + aria-label). -->
             <a *ngIf="rowLinkProvider.isNav(columnConfig.key) && rowLinkProvider.hasLink(element); else cellNoLink"
