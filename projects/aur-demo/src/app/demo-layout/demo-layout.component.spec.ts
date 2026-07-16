@@ -36,6 +36,7 @@ describe('DemoLayoutComponent', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Заголовок X');
     expect(el.textContent).toContain('Описание X');
     expect(el.textContent).toContain('STUB');
-    expect(el.querySelector('a')?.getAttribute('href')).toContain('/'); // «← К списку»
+    expect(el.querySelector('a')?.getAttribute('href')).toContain('/'); // «← All demos»
+    expect(el.querySelector('.demo-back')?.textContent).toContain('All demos');
   });
 });

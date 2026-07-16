@@ -22,7 +22,7 @@ type Tab = 'ts' | 'html' | 'scss';
   template: `
     <div class="demo-code">
       <button type="button" class="demo-code__toggle" (click)="toggle()">
-        {{ expanded ? '▾ Скрыть код' : '▸ Показать код' }}
+        {{ expanded ? '▾ Hide code' : '▸ Show code' }}
       </button>
 
       <div class="demo-code__body" *ngIf="expanded">
@@ -33,10 +33,10 @@ type Tab = 'ts' | 'html' | 'scss';
                   [class.demo-code__tab--active]="t === active"
                   (click)="select(t)">{{ t | uppercase }}</button>
           <span class="demo-code__spacer"></span>
-          <button type="button" class="demo-code__copy" (click)="copy()">Копировать</button>
+          <button type="button" class="demo-code__copy" (click)="copy()">Copy</button>
         </div>
 
-        <p *ngIf="loading" class="demo-code__msg">Загрузка…</p>
+        <p *ngIf="loading" class="demo-code__msg">Loading…</p>
         <p *ngIf="error" class="demo-code__msg demo-code__msg--err">{{ error }}</p>
         <pre *ngIf="!loading && !error"><code class="hljs" [innerHTML]="highlighted"></code></pre>
       </div>
@@ -119,7 +119,7 @@ export class DemoCodeViewerComponent {
     this.error = '';
     this.http.get('demo-src/' + path, { responseType: 'text' }).subscribe({
       next: txt => { this.cache.set(path, txt); this.code = txt; this.loading = false; },
-      error: () => { this.error = 'Не удалось загрузить исходник'; this.loading = false; },
+      error: () => { this.error = 'Failed to load source'; this.loading = false; },
     });
   }
 }

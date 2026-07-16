@@ -1,0 +1,188 @@
+:host { display: block; }
+
+/* ── Hero ─────────────────────────────────── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin: calc(-1 * var(--hdr-h)) 0 0; /* заезжает под sticky-шапку — единый тёмный блок */
+  padding: 104px 24px 64px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(600px 320px at 18% 8%, rgba(124, 77, 255, .35), transparent 60%),
+    radial-gradient(520px 300px at 85% 20%, rgba(130, 177, 255, .22), transparent 60%),
+    linear-gradient(150deg, var(--dark-2) 0%, var(--dark-3) 55%, var(--dark-4) 130%);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(58% 60% at 50% 38%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(58% 60% at 50% 38%, #000 25%, transparent 100%);
+}
+.hero > * { position: relative; }
+.hero__badge {
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  color: var(--accent-soft);
+  background: rgba(124, 77, 255, .16);
+  border: 1px solid rgba(124, 77, 255, .45);
+}
+/* .hero .hero__h1 (2 класса) — специфичность (0,2,0), заведомо выше, чем у
+   Material-глобального .mat-typography h1 (0,1,1); раньше побеждали только
+   порядком подключения стилей, что уже приводило к обрезанному глифу. */
+.hero .hero__h1 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 54px);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -.5px;
+  background: linear-gradient(92deg, #dcd2ff 5%, var(--accent-soft) 45%, var(--accent-blue) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__tag { margin: 12px 0 0; font-size: clamp(17px, 2.4vw, 21px); font-weight: 400; line-height: 1.35; color: #cfcde0; }
+.hero__feat { margin: 10px 0 0; font-size: 14px; letter-spacing: .02em; line-height: 1.35; color: #8e8ca6; }
+.hero__feat b { color: #aca9c4; font-weight: 500; }
+.hero__install {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 30px 0 0;
+  padding: 11px 12px 11px 18px;
+  border-radius: 10px;
+  background: rgba(10, 10, 18, .55);
+  border: 1px solid rgba(255, 255, 255, .12);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 14.5px;
+}
+.hero__install .p { color: #6f6d85; user-select: none; }
+.hero__install .c { color: #8ff0a4; }
+.hero__copy {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, .09);
+  color: #cfcde0;
+  font-size: 12px;
+  font-family: inherit;
+}
+.hero__copy:hover { background: rgba(255, 255, 255, .16); }
+.hero__cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 26px 0 0; }
+.btn {
+  display: inline-block;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn--p { background: var(--accent); color: #fff; box-shadow: 0 6px 22px rgba(124, 77, 255, .4); }
+.btn--p:hover { background: #6d3ef2; }
+.btn--o { background: transparent; color: var(--accent-soft); border: 1px solid rgba(197, 174, 255, .4); }
+.btn--o:hover { border-color: var(--accent-soft); color: #fff; }
+
+/* < 420px: install-строка (min-content ≈355px) иначе обрезается инвизибл-скрытым
+   краем .hero { overflow: hidden } — не убираем overflow (нужен для маски сетки),
+   вместо этого уменьшаем размер и разрешаем перенос кнопки на новую строку. */
+@media (max-width: 420px) {
+  .hero__install {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 10px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  .hero__copy { font-size: 11px; padding: 5px 9px; }
+}
+
+/* ── Каталог ──────────────────────────────── */
+.cat { max-width: 1060px; margin: 0 auto; padding: 34px 24px 60px; }
+.cat__bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 30px; }
+.cat__search {
+  flex: 0 1 300px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  color: #9a97ad;
+  font-size: 14px;
+}
+.cat__search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text);
+}
+.chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  color: var(--text-soft);
+}
+.chip:hover { border-color: #c9c2e8; }
+.chip--on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip i { font-style: normal; opacity: .6; font-size: 12px; margin-left: 3px; }
+
+.sec { margin: 0 0 36px; }
+.sec__h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; }
+.sec__h h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.2px; color: var(--text); }
+.sec__h span { font-size: 13px; color: #9a97ad; }
+.sec__h::after { content: ""; flex: 1; height: 1px; background: var(--card-border); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.dcard {
+  position: relative;
+  display: block;
+  padding: 15px 16px 14px;
+  border-radius: 11px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.dcard:hover {
+  border-color: rgba(124, 77, 255, .55);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(69, 39, 160, .1);
+}
+.dcard b { display: block; margin: 0 0 4px; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.dcard p { margin: 0; font-size: 12.8px; line-height: 1.45; color: var(--text-soft); }
+.dcard::after {
+  content: "→";
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.dcard:hover::after { opacity: 1; }
+
+.cat__empty { margin: 20px 0; font-size: 14.5px; color: var(--text-soft); }

@@ -1,7 +1,27 @@
-/* You can add global styles to this file, and also import other style files */
+/* Глобальные стили демо-приложения: палитра витрины + база. */
+
+:root {
+  --accent: #7c4dff;
+  --accent-soft: #c5aeff;
+  --accent-blue: #82b1ff;
+  --dark-1: #14141f;
+  --dark-2: #1a1a2e;
+  --dark-3: #2d1b4e;
+  --dark-4: #4527a0;
+  --light-bg: #f7f7fc;
+  --card-border: #e8e6f2;
+  --text: #23232e;
+  --text-soft: #61616e;
+  --hdr-h: 44px; /* высота глобальной шапки; hero индекса заезжает под неё на эту величину */
+}
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background: var(--light-bg);
+  color: var(--text);
+}
 
 /* демо #8: кастомный класс тултипа иконки */
 .demo-tooltip .mdc-tooltip__surface {

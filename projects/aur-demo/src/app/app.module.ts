@@ -88,6 +88,8 @@ import { RowLinkDetailComponent } from './table-row-link/row-link-detail.compone
 import { DEMO_ROUTES } from './demos/demos.routes';
 import { DemoIndexComponent } from './demo-index/demo-index.component';
 import { DemoLayoutComponent } from './demo-layout/demo-layout.component';
+import { SiteHeaderComponent } from './site-header/site-header.component';
+import { SiteFooterComponent } from './site-footer/site-footer.component';
 
 @NgModule({
   declarations: [
@@ -152,6 +154,8 @@ import { DemoLayoutComponent } from './demo-layout/demo-layout.component';
     MatPaginatorModule,
     DemoIndexComponent,
     DemoLayoutComponent,
+    SiteHeaderComponent,
+    SiteFooterComponent,
     RouterModule.forRoot(DEMO_ROUTES, { useHash: true }),
   ],
   providers: [
