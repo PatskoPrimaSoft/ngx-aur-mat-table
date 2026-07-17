@@ -19,31 +19,32 @@ describe('DemoCodeViewerComponent', () => {
   it('строит табы только из присутствующих исходников', () => {
     const fixture = TestBed.createComponent(DemoCodeViewerComponent);
     fixture.componentInstance.sources = { ts: 'a/a.component.ts', html: 'a/a.component.html' };
+    // Установка sources сразу запускает загрузку активного файла — закрываем запрос.
+    http.expectOne('demo-src/a/a.component.ts').flush('export class A {}');
     fixture.detectChanges();
+
     expect(fixture.componentInstance.tabs).toEqual(['ts', 'html']);
     expect(fixture.componentInstance.active).toBe('ts');
   });
 
-  it('при раскрытии тянет активный файл из demo-src/ и показывает код', () => {
+  it('грузит активный файл сразу при установке sources и показывает код без кликов', () => {
     const fixture = TestBed.createComponent(DemoCodeViewerComponent);
     fixture.componentInstance.sources = { ts: 'a/a.component.ts', scss: 'a/a.component.scss' };
-    fixture.detectChanges();
 
-    fixture.componentInstance.toggle();
     const req = http.expectOne('demo-src/a/a.component.ts');
     expect(req.request.responseType).toBe('text');
     req.flush('export class A {}');
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.expanded).toBeTrue();
     expect(fixture.componentInstance.code).toBe('export class A {}');
+    // Панель кода видна в DOM без каких-либо кликов, toggle-кнопки больше нет.
+    expect(fixture.nativeElement.querySelector('pre')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.demo-code__toggle')).toBeNull();
   });
 
   it('select(tab) переключает и грузит соответствующий файл', () => {
     const fixture = TestBed.createComponent(DemoCodeViewerComponent);
     fixture.componentInstance.sources = { ts: 'a/a.component.ts', scss: 'a/a.component.scss' };
-    fixture.detectChanges();
-    fixture.componentInstance.toggle();
     http.expectOne('demo-src/a/a.component.ts').flush('TS');
 
     fixture.componentInstance.select('scss');
