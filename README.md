@@ -7,10 +7,12 @@ NgxAurMatTable - это компонент-обертка над mat-table в An
 
 ## Установка
 
+- [Angular 20 и Material 20 — ngx-aur-mat-table 20.0.0](docs/MIGRATION-20.0.0.md)
+
 Для установки библиотеки, выполните следующую команду:
 
 ```
-npm i ngx-aur-mat-table
+npm i ngx-aur-mat-table@20
 ```
 
 ## Использование
@@ -18,7 +20,7 @@ npm i ngx-aur-mat-table
 Необходимо импортировать его в модуль вашего приложения:
 ```agsl
 import { NgModule } from '@angular/core';
-import { ВашаБиблиотекаModule } from '@ваша-библиотека';
+import { NgxAurMatTableModule } from 'ngx-aur-mat-table';
 
 @NgModule({
   declarations: [AppComponent],
