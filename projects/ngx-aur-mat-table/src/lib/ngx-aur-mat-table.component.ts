@@ -1,5 +1,6 @@
 import {
   AfterContentInit,
+  afterNextRender,
   AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -531,6 +532,9 @@ export class NgxAurMatTableComponent<T> implements OnInit, OnChanges, AfterConte
     }
     if (this.hasPageSource()) {
       this.startServerController();
+      // Синхронный pageSource может изменить данные уже после проверки OnPush-представления.
+      // Уведомляем Angular после первого рендера, сохраняя синхронный порядок событий.
+      afterNextRender(() => this.cdr.markForCheck(), { injector: this.viewContainerRef.injector });
     }
   }
 

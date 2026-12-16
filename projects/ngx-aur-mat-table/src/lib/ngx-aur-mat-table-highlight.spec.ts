@@ -83,9 +83,11 @@ describe('NgxAurMatTable highlight — row-click', () => {
 
   it('[highlightedRow] сидит состояние только на первом изменении (row-click владеет дальше)', () => {
     host.sel = host.data[0];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();                    // previousValue==null, currentValue!=null → seed
     expect(host.table.highlighted).toBe(host.data[0]);
     host.sel = host.data[1];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();                    // previousValue!=null → row-click игнорирует
     expect(host.table.highlighted).toBe(host.data[0]);
   });
@@ -172,9 +174,11 @@ describe('NgxAurMatTable highlight — controlled', () => {
 
   it('[highlightedRow] авторитетен на каждое изменение', () => {
     host.sel = host.data[1];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(host.table.highlighted).toBe(host.data[1]);
     host.sel = null;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(host.table.highlighted).toBeUndefined();
   });
@@ -212,6 +216,7 @@ describe('NgxAurMatTable highlight — manual', () => {
 
   it('только [highlightedRow] подсвечивает', () => {
     host.sel = host.data[1];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(host.table.highlighted).toBe(host.data[1]);
   });

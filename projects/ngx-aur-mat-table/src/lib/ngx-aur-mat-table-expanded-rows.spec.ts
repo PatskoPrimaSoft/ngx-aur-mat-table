@@ -74,6 +74,7 @@ describe('NgxAurMatTable expanded rows — row-click (default)', () => {
   it('[highlightedRow] не раскрывает и не закрывает уже раскрытую деталь', () => {
     mainRows()[0].click(); fixture.detectChanges();   // раскрыта строка a
     host.hl = host.data[1];                           // подсветить строку b (seed: null→non-null)
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markers()).toEqual(['a details']);          // деталь a осталась, b не раскрылась
     expect(host.table.highlighted).toBe(host.data[1]); // highlight отработал
@@ -287,6 +288,7 @@ describe('NgxAurMatTable expanded rows — controlled', () => {
 
   it('инпут раскрывает строку', () => {
     host.exp = host.data[0];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markersOf(fixture)).toEqual(['a details']);
   });
@@ -300,6 +302,7 @@ describe('NgxAurMatTable expanded rows — controlled', () => {
 
   it('клик по уже раскрытой (через инпут) эмитит null', () => {
     host.exp = host.data[0];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     mainRowsOf(fixture)[0].click();
     fixture.detectChanges();
@@ -323,6 +326,7 @@ describe('NgxAurMatTable expanded rows — manual', () => {
 
   it('инпут раскрывает', () => {
     host.exp = host.data[1];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markersOf(fixture)).toEqual(['b details']);
   });
@@ -346,6 +350,7 @@ describe('NgxAurMatTable expanded rows — mismatch warning', () => {
     const host = fixture.componentInstance;
     host.rows = [host.data[1]];      // в неактивной паре
     host.exp = host.data[0];         // активная пара
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markersOf(fixture)).toEqual(['a details']);
     expect(warn).toHaveBeenCalled();
@@ -375,6 +380,7 @@ describe('NgxAurMatTable expanded rows — clickCfg.enable:false', () => {
 
   it('инпут раскрывает даже при enable:false', () => {
     host.exp = host.data[0];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markersOf(fixture)).toEqual(['a details']);
   });
@@ -423,6 +429,7 @@ describe('NgxAurMatTable expanded rows — trackBy identity', () => {
     mainRows()[0].click(); fixture.detectChanges();
     expect(markers()).toEqual(['a details']);
     host.data = [{ id: 1, name: 'a' }, { id: 2, name: 'b' }];   // новые объекты, те же id
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markers()).toEqual(['a details']);
   });
@@ -430,6 +437,7 @@ describe('NgxAurMatTable expanded rows — trackBy identity', () => {
   it('исчезнувшая строка выпадает из раскрытия', () => {
     mainRows()[0].click(); fixture.detectChanges();
     host.data = [{ id: 2, name: 'b' }];                          // строки id=1 больше нет
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(markers()).toEqual([]);
   });
@@ -440,12 +448,16 @@ describe('NgxAurMatTable expanded rows — trackBy identity', () => {
     expect(markers()).toEqual(['a details']);
 
     // Шаг 2: убрать id=1 из данных — ключ должен быть удалён из _expanded (prune)
-    host.data = [{ id: 2, name: 'b' }]; fixture.detectChanges();
+    host.data = [{ id: 2, name: 'b' }];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     expect(markers()).toEqual([]);
 
     // Шаг 3: вернуть id=1 — WITHOUT prune ключ «1» остался бы в _expanded и строка
     // раскрылась бы снова; WITH remapExpandedToData ключ удалён → строка остаётся свёрнутой
-    host.data = [{ id: 1, name: 'a' }, { id: 2, name: 'b' }]; fixture.detectChanges();
+    host.data = [{ id: 1, name: 'a' }, { id: 2, name: 'b' }];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
     expect(markers()).toEqual([]);
   });
 });

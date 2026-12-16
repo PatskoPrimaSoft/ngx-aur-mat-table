@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { AurPage, AurPageRequest, AurPageSource } from './model/AurPage';
@@ -64,27 +64,27 @@ describe('NgxAurMatTable initial sort (server)', () => {
     host = fixture.componentInstance;
   });
 
-  it('первый запрос уходит с сортировкой из sortCfg, ровно один', fakeAsync(() => {
+  it('первый запрос уходит с сортировкой из sortCfg, ровно один', async () => {
     fixture.detectChanges(); // ngOnInit + ngAfterViewInit → стартовая загрузка
-    tick();
+    await fixture.whenStable();
     expect(host.calls.length).withContext('инициализация не должна дублировать запрос').toBe(1);
     expect(host.calls[0].pageIndex).toBe(0);
     expect(host.calls[0].sort).toEqual(jasmine.objectContaining({ active: 'name', direction: 'desc' }));
-  }));
+  });
 
-  it('стрелка горит сразу: aria-sort="descending"', fakeAsync(() => {
+  it('стрелка горит сразу: aria-sort="descending"', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(ariaSort(fixture)).toBe('descending');
-  }));
+  });
 
-  it('страница отображается в серверном порядке, без локальной пересортировки', fakeAsync(() => {
+  it('страница отображается в серверном порядке, без локальной пересортировки', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['a', 'b']); // как ответил сервер; локальный desc дал бы ['b','a']
-  }));
+  });
 });
 
 // ---------- server: toggle после initial asc ----------
@@ -119,16 +119,16 @@ describe('NgxAurMatTable initial sort: toggle', () => {
     host = fixture.componentInstance;
   });
 
-  it('клик продолжает цикл от начального состояния: asc → desc', fakeAsync(() => {
+  it('клик продолжает цикл от начального состояния: asc → desc', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     // эквивалент клика по заголовку Name; цикл должен продолжиться от initial asc, а не начаться с нуля
     host.table.matSort.sort({ id: 'name', start: 'asc', disableClear: false });
-    tick();
+    await fixture.whenStable();
     expect(host.calls.length).toBe(2);
     expect(host.calls[1].pageIndex).toBe(0);
     expect(host.calls[1].sort).toEqual(jasmine.objectContaining({ active: 'name', direction: 'desc' }));
-  }));
+  });
 });
 
 // ---------- client: начальный порядок + стрелка ----------
@@ -156,13 +156,13 @@ describe('NgxAurMatTable initial sort (client)', () => {
     host = fixture.componentInstance;
   });
 
-  it('данные начально отсортированы по sortCfg, стрелка горит', fakeAsync(() => {
+  it('данные начально отсортированы по sortCfg, стрелка горит', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['b', 'a']); // desc
     expect(ariaSort(fixture)).toBe('descending');
-  }));
+  });
 });
 
 // ---------- регрессия: без sortCfg всё как раньше ----------
@@ -194,13 +194,13 @@ describe('NgxAurMatTable initial sort: регрессия без sortCfg', () =>
     host = fixture.componentInstance;
   });
 
-  it('первый запрос без sort, стрелка не горит', fakeAsync(() => {
+  it('первый запрос без sort, стрелка не горит', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.calls.length).toBe(1);
     expect(host.calls[0].sort).toBeUndefined();
     expect(ariaSort(fixture)).not.toBe('descending');
     expect(ariaSort(fixture)).not.toBe('ascending');
-  }));
+  });
 });

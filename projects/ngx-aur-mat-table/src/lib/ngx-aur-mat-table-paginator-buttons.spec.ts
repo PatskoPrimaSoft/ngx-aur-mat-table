@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { NgxAurMatTableModule } from './ngx-aur-mat-table.module';
 import { TableConfig } from './model/ColumnConfig';
@@ -42,31 +42,34 @@ describe('NgxAurMatTable paginator first/last buttons', () => {
     host = fixture.componentInstance;
   });
 
-  it('по умолчанию кнопки first/last показаны (пин текущего поведения)', fakeAsync(() => {
+  it('по умолчанию кнопки first/last показаны (пин текущего поведения)', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(hasFirstLastButtons(fixture)).toBeTrue();
-  }));
+  });
 
-  it('showFirstLastButtons: false скрывает кнопки', fakeAsync(() => {
+  it('showFirstLastButtons: false скрывает кнопки', async () => {
     host.cfg = cfgWith({ enable: true, size: 5, showFirstLastButtons: false });
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(hasFirstLastButtons(fixture)).toBeFalse();
-  }));
+  });
 
-  it('смена ссылки tableConfig в рантайме переключает кнопки', fakeAsync(() => {
+  it('смена ссылки tableConfig в рантайме переключает кнопки', async () => {
     host.cfg = cfgWith({ enable: true, size: 5, showFirstLastButtons: false });
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(hasFirstLastButtons(fixture)).toBeFalse();
 
     // хост заменяет ССЫЛКУ на конфиг (как по брейкпоинту) — без пересборки данных
     host.cfg = cfgWith({ enable: true, size: 5, showFirstLastButtons: true });
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(hasFirstLastButtons(fixture)).toBeTrue();
-  }));
+  });
 });

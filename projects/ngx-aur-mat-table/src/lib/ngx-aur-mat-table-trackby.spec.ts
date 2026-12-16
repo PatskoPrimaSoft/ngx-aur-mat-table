@@ -44,6 +44,7 @@ describe('NgxAurMatTable trackBy DOM reuse', () => {
 
     // те же ОБЪЕКТЫ, новый порядок и новая ссылка на массив (триггерит ngOnChanges)
     host.data = [host.data[2], host.data[0], host.data[1]];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     const rowsAfter = bodyRows();
@@ -93,6 +94,7 @@ describe('NgxAurMatTable trackBy business key DOM reuse', () => {
 
     // полностью НОВЫЕ объекты (как свежий ответ сервера), те же id, обновлённое имя у id=2
     host.data = [{id: 1, name: 'a'}, {id: 2, name: 'b2'}, {id: 3, name: 'c'}];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     const rowsAfter = bodyRows();

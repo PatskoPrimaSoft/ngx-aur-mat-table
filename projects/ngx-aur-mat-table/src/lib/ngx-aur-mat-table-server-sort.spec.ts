@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Subject, of } from 'rxjs';
 import { AurPage, AurPageRequest, AurPageSource } from './model/AurPage';
@@ -60,34 +60,33 @@ describe('NgxAurMatTable server sort (pageSource)', () => {
     host = fixture.componentInstance;
   });
 
-  it('отображает страницу в серверном порядке, без локальной пересортировки', fakeAsync(() => {
+  it('отображает страницу в серверном порядке, без локальной пересортировки', async () => {
     fixture.detectChanges(); // ngOnInit + ngAfterViewInit → первая загрузка
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['b', 'a']);
 
     sortByNameAsc(host.table); // локальный asc дал бы ['a','b']
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['b', 'a']); // ровно как ответил сервер
-  }));
+  });
 
-  it('передаёт сортировку в pageSource и сбрасывает на страницу 0', fakeAsync(() => {
+  it('передаёт сортировку в pageSource и сбрасывает на страницу 0', async () => {
     fixture.detectChanges();
-    tick();
-    // matSortChange эмитится синхронно → onSort уже отправил запрос; tick() флашит of()-ответ
+    await fixture.whenStable();
     sortByNameAsc(host.table);
-    tick();
+    await fixture.whenStable();
     expect(host.calls.length).withContext('одна начальная загрузка + один sort-запрос, без дублей').toBe(2);
     expect(host.calls[1].pageIndex).toBe(0);
     expect(host.calls[1].sort).toEqual(jasmine.objectContaining({ active: 'name', direction: 'asc' }));
-  }));
+  });
 
-  it('не привязывает MatSort к dataSource в серверном режиме', fakeAsync(() => {
+  it('не привязывает MatSort к dataSource в серверном режиме', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     expect(host.table.tableDataSource.sort).toBeNull();
-  }));
+  });
 });
 
 // ---------- pageSource: in-flight (ответ приходит не сразу) ----------
@@ -124,22 +123,22 @@ describe('NgxAurMatTable server sort: in-flight', () => {
     host = fixture.componentInstance;
   });
 
-  it('не «прыгает» локально, пока отсортированная страница грузится', fakeAsync(() => {
+  it('не «прыгает» локально, пока отсортированная страница грузится', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['b', 'a']);
 
     sortByNameAsc(host.table); // запрос ушёл, ответа ещё нет
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['b', 'a']); // старая страница не пересортирована
 
     host.pending.next({ content: [{ name: 'a2' }, { name: 'b2' }], totalElements: 2 });
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['a2', 'b2']); // пришёл серверный порядок
-  }));
+  });
 });
 
 // ---------- клиентский режим: регрессия ----------
@@ -167,17 +166,17 @@ describe('NgxAurMatTable client sort (регрессия)', () => {
     host = fixture.componentInstance;
   });
 
-  it('клик сортирует локально, MatSort привязан', fakeAsync(() => {
+  it('клик сортирует локально, MatSort привязан', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.table.tableDataSource.sort).toBe(host.table.matSort);
 
     sortByNameAsc(host.table);
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['a', 'b']);
-  }));
+  });
 });
 
 // ---------- bare paginatorState без mode → полностью client (новый контракт 19.16.0) ----------
@@ -206,21 +205,21 @@ describe('NgxAurMatTable bare paginatorState без mode → client', () => {
     host = fixture.componentInstance;
   });
 
-  it('без mode пагинатор и сортировка привязаны к dataSource (client)', fakeAsync(() => {
+  it('без mode пагинатор и сортировка привязаны к dataSource (client)', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.table.tableDataSource.sort).toBe(host.table.matSort);
     expect(host.table.tableDataSource.paginator).toBe(host.table.matPaginator);
-  }));
+  });
 
-  it('сортировка работает локально', fakeAsync(() => {
+  it('сортировка работает локально', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     sortByNameAsc(host.table);
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture)).toEqual(['a', 'b']);
-  }));
+  });
 });

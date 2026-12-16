@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { AurPage, AurPageRequest, AurPageSource } from './model/AurPage';
 import { NgxAurMatTableComponent } from './ngx-aur-mat-table.component';
 import { NgxAurMatTableModule } from './ngx-aur-mat-table.module';
@@ -44,29 +44,53 @@ describe('NgxAurMatTable server pagination', () => {
     host = fixture.componentInstance;
   });
 
-  it('loads the first page automatically when pageSource is set', fakeAsync(() => {
+  it('loads the first page automatically when pageSource is set', async () => {
     fixture.detectChanges(); // ngOnInit + ngAfterViewInit
-    tick();
+    await fixture.whenStable();
     expect(host.calls.length).toBe(1);
     expect(host.calls[0].pageIndex).toBe(0);
     expect(host.table.paginatorState?.length).toBe(42);
-  }));
+  });
 
-  it('emits loadingChange around the fetch', fakeAsync(() => {
+  it('renders a synchronous first page and its paginator without a manual second check', async () => {
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('tbody .mat-column-name')?.textContent.trim()).toBe('a');
+    expect(fixture.nativeElement.querySelector('.mat-mdc-paginator-range-label')?.textContent).toContain('42');
+    expect(host.calls.length).toBe(1);
+  });
+
+  it('renders a deferred response without a manual change detection pass', async () => {
+    const response = new Subject<AurPage<Row>>();
+    host.source = () => response;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(host.loading).toBeTrue();
+
+    response.next({ content: [{ name: 'async' }], totalElements: 1 });
+    response.complete();
+    await fixture.whenStable();
+
+    expect(host.loading).toBeFalse();
+    expect(fixture.nativeElement.querySelector('tbody .mat-column-name')?.textContent.trim()).toBe('async');
+  });
+
+  it('emits loadingChange around the fetch', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     // with synchronous of(), loading toggled true then false
     expect(host.loading).toBeFalse();
-  }));
+  });
 
-  it('reload() re-invokes pageSource from page 0', fakeAsync(() => {
+  it('reload() re-invokes pageSource from page 0', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     host.table.reload();
-    tick();
+    await fixture.whenStable();
     expect(host.calls.length).toBe(2);
     expect(host.calls[1].pageIndex).toBe(0);
-  }));
+  });
 });
 
 @Component({
@@ -100,11 +124,11 @@ describe('NgxAurMatTable external paginator (server)', () => {
     host = fixture.componentInstance;
   });
 
-  it('pushes length/pageIndex onto the external paginator and it renders them', fakeAsync(() => {
+  it('pushes length/pageIndex onto the external paginator and it renders them', async () => {
     fixture.detectChanges(); // host create + child ngAfterViewInit
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges(); // external paginator ref propagates via ngOnChanges; state applied
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges(); // render range label
 
     // state pushed onto the external paginator instance
@@ -116,16 +140,16 @@ describe('NgxAurMatTable external paginator (server)', () => {
       fixture.nativeElement.querySelector('.mat-mdc-paginator-range-label');
     expect(rangeLabel).withContext('range label element should exist').toBeTruthy();
     expect(rangeLabel!.textContent).withContext('range label should show the server total 99').toContain('99');
-  }));
+  });
 
-  it('does not render the built-in paginator when externalPaginator is provided', fakeAsync(() => {
+  it('does not render the built-in paginator when externalPaginator is provided', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     // Only the host's own <mat-paginator #pg> exists — the table did not render its own.
     const paginators = fixture.nativeElement.querySelectorAll('mat-paginator');
     expect(paginators.length).toBe(1);
-  }));
+  });
 });
 
 @Component({
@@ -157,11 +181,11 @@ describe('NgxAurMatTable external paginator (client)', () => {
     host = fixture.componentInstance;
   });
 
-  it('binds the external paginator to the data source and hides the built-in one', fakeAsync(() => {
+  it('binds the external paginator to the data source and hides the built-in one', async () => {
     fixture.detectChanges(); // create + child ngAfterViewInit (external not yet resolved)
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges(); // external paginator ref propagates via ngOnChanges
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     // activePaginator resolves to the external instance
@@ -171,5 +195,5 @@ describe('NgxAurMatTable external paginator (client)', () => {
     // built-in paginator is not rendered (only the host's own <mat-paginator> exists)
     const paginators = fixture.nativeElement.querySelectorAll('mat-paginator');
     expect(paginators.length).toBe(1);
-  }));
+  });
 });

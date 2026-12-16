@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 import { AurPage, AurPageLoadedEvent, AurPageSource } from './model/AurPage';
@@ -56,33 +56,33 @@ describe('NgxAurMatTable pageLoaded (pageSource)', () => {
     host = fixture.componentInstance;
   });
 
-  it('стартовая загрузка с sortCfg: ровно один pageLoaded с применённой страницей', fakeAsync(() => {
+  it('стартовая загрузка с sortCfg: ровно один pageLoaded с применённой страницей', async () => {
     fixture.detectChanges(); // ngOnInit + ngAfterViewInit → стартовая загрузка
-    tick();
+    await fixture.whenStable();
     expect(host.events.length).withContext('initial sort не должен дублировать событие').toBe(1);
     expect(host.events[0]).toEqual({
       content: [{ name: 'a' }, { name: 'b' }],
       totalElements: 42,
       pageIndex: 0,
     });
-  }));
+  });
 
-  it('смена страницы: второй эмит с новым pageIndex', fakeAsync(() => {
+  it('смена страницы: второй эмит с новым pageIndex', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     host.table.onPageChangeInternal({ pageIndex: 2, pageSize: 10, length: 42, previousPageIndex: 0 });
-    tick();
+    await fixture.whenStable();
     expect(host.events.length).toBe(2);
     expect(host.events[1].pageIndex).toBe(2);
     expect(host.events[1].totalElements).toBe(42);
-  }));
+  });
 
-  it('к моменту эмита paginatorState уже применён', fakeAsync(() => {
+  it('к моменту эмита paginatorState уже применён', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     expect(host.stateLengthAtEmit).toEqual([42]); // length == totalElements события
     expect(host.stateLengthAtEmit[0]).toBe(host.events[0].totalElements); // инвариант, не магическое число
-  }));
+  });
 });
 
 // ---------- pageSource: ошибка ----------
@@ -113,12 +113,12 @@ describe('NgxAurMatTable pageLoaded: ошибка загрузки', () => {
     host = fixture.componentInstance;
   });
 
-  it('pageError есть, pageLoaded нет', fakeAsync(() => {
+  it('pageError есть, pageLoaded нет', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     expect(host.errors.length).toBe(1);
     expect(host.loaded).toBe(0);
-  }));
+  });
 });
 
 // ---------- клиентский режим: события нет ----------
@@ -147,12 +147,12 @@ describe('NgxAurMatTable pageLoaded: клиентский режим', () => {
     host = fixture.componentInstance;
   });
 
-  it('tableData без pageSource: события нет', fakeAsync(() => {
+  it('tableData без pageSource: события нет', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.loaded).toBe(0);
-  }));
+  });
 });
 
 // ---------- pageSource: пустая страница ----------
@@ -182,10 +182,10 @@ describe('NgxAurMatTable pageLoaded: пустая страница', () => {
     host = fixture.componentInstance;
   });
 
-  it('content: [] эмитится как обычная успешная загрузка', fakeAsync(() => {
+  it('content: [] эмитится как обычная успешная загрузка', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     expect(host.events.length).toBe(1);
     expect(host.events[0]).toEqual({ content: [], totalElements: 0, pageIndex: 0 });
-  }));
+  });
 });

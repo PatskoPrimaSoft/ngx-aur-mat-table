@@ -195,6 +195,7 @@ describe('NgxAurMatTable custom cell template — динамика', () => {
     expect(statusCell.querySelector('span.aur-plain-cell')).not.toBeNull();
 
     host.show = true;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();  // 1-й проход: QueryList.changes → rebuild + markForCheck
     fixture.detectChanges();  // 2-й проход: перерисовка ячейки с обновлённой картой
     statusCell = fixture.nativeElement.querySelector('tr.mat-mdc-row td.mat-mdc-cell') as HTMLElement;

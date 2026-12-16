@@ -30,6 +30,11 @@
             "main": "projects/ngx-aur-mat-table/src/test.ts",
             "tsConfig": "projects/ngx-aur-mat-table/tsconfig.spec.json",
             "karmaConfig": "projects/ngx-aur-mat-table/karma.conf.js"
+          },
+          "configurations": {
+            "zoneless": {
+              "main": "projects/ngx-aur-mat-table/src/test.zoneless.ts"
+            }
           }
         }
       }

@@ -92,6 +92,7 @@ describe('NgxAurMatTable action re-render (trackBy)', () => {
     expect(bodyIconNames(fixture)).toEqual(['toggle_off']);
 
     host.data = [{ id: 1, enabled: true }];   // REST вернул новый массив с новым объектом
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(bodyIconNames(fixture)).toEqual(['toggle_on']);
@@ -109,6 +110,7 @@ describe('NgxAurMatTable action re-render (trackBy)', () => {
     expect(bodyButtons(fixture).length).toBe(0);
 
     host.data = [{ id: 1, enabled: false }, { id: 2, enabled: false }, { id: 3, enabled: false }];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(bodyButtons(fixture).length).toBe(6);   // 3 строки × 2 действия
@@ -121,6 +123,7 @@ describe('NgxAurMatTable action re-render (trackBy)', () => {
     expect(bodyIconNames(fixture)).toEqual(['toggle_off', 'star_border']);
 
     host.data = [{ id: 1, enabled: true }];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(bodyIconNames(fixture)).toEqual(['toggle_on', 'star']);

@@ -48,6 +48,7 @@ describe('NgxAurMatTable displayColumns DOM', () => {
 
     // новая ссылка на массив обязательна: ngOnChanges не видит мутаций на месте
     host.displayColumns = ['name'];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(headerTexts()).toEqual(['Name']);

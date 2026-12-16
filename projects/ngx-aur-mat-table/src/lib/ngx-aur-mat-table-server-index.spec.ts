@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { AurPage, AurPageSource } from './model/AurPage';
@@ -46,21 +46,21 @@ describe('NgxAurMatTable server index offset', () => {
     host = fixture.componentInstance;
   });
 
-  it('страница 0: индексы начинаются с offset (1,2,3)', fakeAsync(() => {
+  it('страница 0: индексы начинаются с offset (1,2,3)', async () => {
     fixture.detectChanges(); // ngOnInit + ngAfterViewInit → стартовая загрузка (pageIndex 0)
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(readIndices(fixture)).toEqual(['1', '2', '3']);
-  }));
+  });
 
-  it('страница 2: индекс смещён на pageIndex*pageSize (41,42,43)', fakeAsync(() => {
+  it('страница 2: индекс смещён на pageIndex*pageSize (41,42,43)', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     host.table.onPageChangeInternal({ pageIndex: 2, pageSize: 20, length: 100, previousPageIndex: 0 });
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(readIndices(fixture)).toEqual(['41', '42', '43']); // 2*20 + (0,1,2) + offset(1)
-  }));
+  });
 });
 
 // ---------- client (регрессия) ----------
@@ -92,25 +92,25 @@ describe('NgxAurMatTable client index (регрессия)', () => {
     host = fixture.componentInstance;
   });
 
-  it('страница 0: индексы 1..5', fakeAsync(() => {
+  it('страница 0: индексы 1..5', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(readIndices(fixture)).toEqual(['1', '2', '3', '4', '5']);
-  }));
+  });
 
-  it('страница 2: нумерация продолжается 6..10 (offset не задвоился)', fakeAsync(() => {
+  it('страница 2: нумерация продолжается 6..10 (offset не задвоился)', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     // навигация встроенного пагинатора: ids сквозные (5..9) → format(id)+offset = 6..10
     const pg = host.table.matPaginator;
     pg.pageIndex = 1;
     pg.page.emit({ pageIndex: 1, pageSize: 5, length: 12, previousPageIndex: 0 });
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(readIndices(fixture)).toEqual(['6', '7', '8', '9', '10']);
-  }));
+  });
 });
 
 // ---------- client без пагинации (gating на paginatorState) ----------
@@ -138,12 +138,12 @@ describe('NgxAurMatTable index: client без пагинации', () => {
     fixture = TestBed.createComponent(ClientNoPaginationHostComponent);
   });
 
-  it('без paginatorState offset не применяется: индексы 1..3', fakeAsync(() => {
+  it('без paginatorState offset не применяется: индексы 1..3', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(readIndices(fixture)).toEqual(['1', '2', '3']);
-  }));
+  });
 });
 
 // ---------- server + formatter (порядок offset → formatter) ----------
@@ -176,12 +176,12 @@ describe('NgxAurMatTable server index + formatter', () => {
     host = fixture.componentInstance;
   });
 
-  it('formatter видит абсолютный номер на странице 2: 41.,42.,43.', fakeAsync(() => {
+  it('formatter видит абсолютный номер на странице 2: 41.,42.,43.', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     host.table.onPageChangeInternal({ pageIndex: 2, pageSize: 20, length: 100, previousPageIndex: 0 });
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(readIndices(fixture)).toEqual(['41.', '42.', '43.']);
-  }));
+  });
 });

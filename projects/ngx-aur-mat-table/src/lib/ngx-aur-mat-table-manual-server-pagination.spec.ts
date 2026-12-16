@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { PageEvent } from '@angular/material/paginator';
 import { NgxAurMatTableComponent } from './ngx-aur-mat-table.component';
@@ -52,40 +52,41 @@ describe('NgxAurMatTable manual server pagination (mode:server, no pageSource)',
     host = fixture.componentInstance;
   });
 
-  it('does not bind the data source paginator or sort', fakeAsync(() => {
+  it('does not bind the data source paginator or sort', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.table.tableDataSource.paginator).toBeNull();
     expect(host.table.tableDataSource.sort).toBeNull();
-  }));
+  });
 
-  it('renders all 20 provided rows on page index 0', fakeAsync(() => {
+  it('renders all 20 provided rows on page index 0', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(renderedNames(fixture).length).toBe(20);
-  }));
+  });
 
-  it('renders all 20 provided rows on page index 1 (no re-slice of the server page)', fakeAsync(() => {
+  it('renders all 20 provided rows on page index 1 (no re-slice of the server page)', async () => {
     host.state = PaginatorState.of({ total: 200, pageIndex: 1 });
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     // The bug: client paginator slices data.slice(20,40) of a 20-row array → empty / reset.
     expect(renderedNames(fixture).length).toBe(20);
-  }));
+  });
 
-  it('emits (pageChange) and does not auto-load (data stays as provided)', fakeAsync(() => {
+  it('emits (pageChange) and does not auto-load (data stays as provided)', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     const before = host.table.tableDataSource.data.length;
     host.table.onPageChangeInternal({ pageIndex: 1, pageSize: 20, previousPageIndex: 0, length: 200 });
-    tick();
+    await fixture.whenStable();
     expect(host.pageEvents.length).toBe(1);
     expect(host.pageEvents[0].pageIndex).toBe(1);
     // no pageSource → table did not replace data on its own
     expect(host.table.tableDataSource.data.length).toBe(before);
-  }));
+  });
 });

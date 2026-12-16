@@ -224,6 +224,7 @@ describe('NgxAurMatTable header cell template — динамика', () => {
     expect(headerCellsOf(fixture)[0].querySelector('span.custom-h')).toBeNull();
 
     host.show = true;
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();  // 1-й проход: QueryList.changes → rebuild + markForCheck
     fixture.detectChanges();  // 2-й проход: перерисовка заголовка с обновлённой картой
     expect(headerCellsOf(fixture)[0].querySelector('span.custom-h')).not.toBeNull();

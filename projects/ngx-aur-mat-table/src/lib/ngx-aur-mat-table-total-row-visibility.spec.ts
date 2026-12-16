@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { NgxAurMatTableComponent } from './ngx-aur-mat-table.component';
@@ -59,12 +59,14 @@ describe('isTotalRowVisible — client mode', () => {
 
   it('single page (data fits) is treated as the last page', () => {
     host.data = [{ name: 'only' }];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges(); // ngOnChanges(tableData) -> refresh
     expect(host.table.isTotalRowVisible()).toBeTrue();
   });
 
   it('empty data is visible (lastPageIndex clamped to 0)', () => {
     host.data = [];
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(host.table.isTotalRowVisible()).toBeTrue();
   });
@@ -131,23 +133,23 @@ describe('isTotalRowVisible — server mode', () => {
     host = fixture.componentInstance;
   });
 
-  it('default: hidden on first page, shown on the last (via paginatorState)', fakeAsync(() => {
+  it('default: hidden on first page, shown on the last (via paginatorState)', async () => {
     fixture.detectChanges(); // ngAfterViewInit -> startServerController loads page 0
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.table.paginatorState?.pageIndex).toBe(0);
     expect(host.table.isTotalRowVisible()).toBeFalse();
 
     host.table.activePaginator.lastPage(); // -> pageIndex 4, fetches last page
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(host.table.paginatorState?.pageIndex).toBe(4);
     expect(host.table.isTotalRowVisible()).toBeTrue();
-  }));
+  });
 
-  it('uses the live paginator page size for last-page detection', fakeAsync(() => {
+  it('uses the live paginator page size for last-page detection', async () => {
     fixture.detectChanges(); // load page 0
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     // User shrinks page size 10 -> 5: 42 rows now span 9 pages (last index 8).
@@ -161,15 +163,15 @@ describe('isTotalRowVisible — server mode', () => {
     // Page 8 IS the last page with size 5 -> visible.
     host.table.paginatorState = PaginatorState.of({ total: 42, pageIndex: 8 });
     expect(host.table.isTotalRowVisible()).toBeTrue();
-  }));
+  });
 
-  it('showOnEveryPage:true is visible on the first server page', fakeAsync(() => {
+  it('showOnEveryPage:true is visible on the first server page', async () => {
     fixture.detectChanges();
-    tick();
+    await fixture.whenStable();
     fixture.detectChanges();
     host.table.tableConfig.totalRowCfg = { enable: true, showOnEveryPage: true };
     expect(host.table.isTotalRowVisible()).toBeTrue(); // pageIndex 0, not last, but flag wins
-  }));
+  });
 });
 
 describe('total footer row rendering (DOM) — client mode', () => {

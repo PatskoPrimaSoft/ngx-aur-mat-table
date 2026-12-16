@@ -12,7 +12,9 @@
 командами `npm ci`, `npx ng build ngx-aur-mat-table --configuration production`
 и `npm pack ./dist/ngx-aur-mat-table`.
 
-Демо и тесты библиотеки сохраняют Zone.js через `provideZoneChangeDetection()`.
+Таблица поддерживает оба режима обнаружения изменений в Angular 21.
+В zoneless-приложении подключать Zone.js для таблицы не нужно.
+Демо и основной запуск тестов сохраняют Zone.js через `provideZoneChangeDetection()`.
 Если ваше приложение использует Zone.js, проверьте наличие этого провайдера
 после миграции Angular 21. Сама таблица не добавляет его в приложение.
 
@@ -20,3 +22,12 @@
 `pageSource` и шаблоны `ngxAurCellDef` остаются прежними.
 Если приложение переопределяет внутренние стили Material, проверьте
 высоту строк, выравнивание заголовков и видимость фокуса клавиатуры.
+
+## Проверка обоих режимов
+
+Один и тот же набор тестов Karma запускается с Zone.js и без него.
+
+```sh
+npx ng test ngx-aur-mat-table --watch=false --browsers=ChromeHeadless
+npx ng test ngx-aur-mat-table --configuration=zoneless --watch=false --browsers=ChromeHeadless
+```
