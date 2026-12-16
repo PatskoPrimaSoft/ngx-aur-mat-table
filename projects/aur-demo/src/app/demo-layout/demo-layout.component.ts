@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Subscription, filter, startWith } from 'rxjs';
@@ -9,17 +9,21 @@ import { DemoCodeViewerComponent } from '../demo-code/demo-code-viewer.component
 @Component({
   selector: 'app-demo-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, DemoCodeViewerComponent],
+  imports: [RouterOutlet, RouterLink, DemoCodeViewerComponent],
   template: `
     <div class="demo-page">
       <a routerLink="/" class="demo-back">← All demos</a>
       <h1 class="demo-title">{{ demo?.title }}</h1>
-      <p class="demo-desc" *ngIf="demo?.description">{{ demo?.description }}</p>
+      @if (demo?.description) {
+        <p class="demo-desc">{{ demo?.description }}</p>
+      }
       <hr class="demo-rule">
       <router-outlet></router-outlet>
-      <app-demo-code *ngIf="demo" [sources]="demo.sources"></app-demo-code>
+      @if (demo) {
+        <app-demo-code [sources]="demo.sources"></app-demo-code>
+      }
     </div>
-  `,
+    `,
   styles: [`
     .demo-page { max-width: 1060px; margin: 0 auto; padding: 18px 24px 48px; }
     .demo-back { display: inline-block; margin: 6px 0 14px; text-decoration: none; color: var(--accent); font-weight: 500; }

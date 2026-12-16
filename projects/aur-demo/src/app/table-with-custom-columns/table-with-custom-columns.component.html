@@ -8,7 +8,9 @@
     [cdkDropListConnectedTo]="[doneList]"
     class="example-list"
     (cdkDropListDropped)="drop($event)">
-    <div class="example-box" *ngFor="let item of hide" cdkDrag>{{item}}</div>
+    @for (item of hide; track item) {
+      <div class="example-box" cdkDrag>{{item}}</div>
+    }
   </div>
 </div>
 
@@ -22,12 +24,14 @@
     [cdkDropListConnectedTo]="[todoList]"
     class="example-list"
     (cdkDropListDropped)="drop($event)">
-    <div class="example-box" *ngFor="let item of show" cdkDrag>{{item}}</div>
+    @for (item of show; track item) {
+      <div class="example-box" cdkDrag>{{item}}</div>
+    }
   </div>
 </div>
 
 
 <aur-mat-table [tableData]="tableData"
-               [tableConfig]="tableConfig"
-               [displayColumns]="displayColumns">
+  [tableConfig]="tableConfig"
+  [displayColumns]="displayColumns">
 </aur-mat-table>

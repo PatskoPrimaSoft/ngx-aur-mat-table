@@ -11,5 +11,7 @@
 ></aur-mat-table>
 
 <mat-chip-listbox>
-  <mat-chip-option *ngFor="let customer of tableData" (click)="highlightedCustomer = customer"> {{customer.name}} </mat-chip-option>
+  @for (customer of tableData; track customer) {
+    <mat-chip-option (click)="highlightedCustomer = customer"> {{customer.name}} </mat-chip-option>
+  }
 </mat-chip-listbox>

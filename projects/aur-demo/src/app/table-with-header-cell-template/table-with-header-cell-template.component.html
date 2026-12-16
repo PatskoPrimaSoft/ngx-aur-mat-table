@@ -16,7 +16,9 @@
     <div class="h-filter">
       <span>{{ column.name }}</span>
       <input #f (input)="filter.apply(makeCategoryFilter(f.value))" placeholder="фильтр…">
-      <button *ngIf="filter.active" (click)="f.value=''; filter.remove()">✕</button>
+      @if (filter.active) {
+        <button (click)="f.value=''; filter.remove()">✕</button>
+      }
     </div>
   </ng-template>
 

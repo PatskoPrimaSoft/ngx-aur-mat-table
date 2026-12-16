@@ -1,3 +1,5 @@
-<div *ngIf="row">
-  Подробная информация о клиенте {{row.rowSrc.name}} возрастом {{row.rowSrc.age}}.
-</div>
+@if (row) {
+  <div>
+    Подробная информация о клиенте {{row.rowSrc.name}} возрастом {{row.rowSrc.age}}.
+  </div>
+}

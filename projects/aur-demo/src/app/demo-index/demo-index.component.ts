@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +10,7 @@ import { ANGULAR_MAJOR, GITHUB_URL, INSTALL_CMD } from '../version';
 @Component({
   selector: 'app-demo-index',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink],
   templateUrl: './demo-index.component.html',
   styleUrls: ['./demo-index.component.scss'],
 })

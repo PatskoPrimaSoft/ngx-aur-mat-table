@@ -2,14 +2,18 @@
 
 import 'zone.js';
 import 'zone.js/testing';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { getTestBed } from '@angular/core/testing';
 import {
   BrowserDynamicTestingModule,
   platformBrowserDynamicTesting
 } from '@angular/platform-browser-dynamic/testing';
 
-// First, initialize the Angular testing environment.
+// Keep the same change detection mode as the demo and pre-v21 test fixtures.
+@NgModule({ providers: [provideZoneChangeDetection()] })
+class ZoneTestingModule {}
+
 getTestBed().initTestEnvironment(
-  BrowserDynamicTestingModule,
+  [BrowserDynamicTestingModule, ZoneTestingModule],
   platformBrowserDynamicTesting(),
 );

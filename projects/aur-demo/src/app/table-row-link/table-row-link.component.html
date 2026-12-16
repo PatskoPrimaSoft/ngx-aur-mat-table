@@ -3,4 +3,6 @@
   наведите — браузер покажет целевой URL. Кнопка действия и чекбокс переход не запускают.
 </p>
 <aur-mat-table [tableConfig]="cfg" [tableData]="data" (rowAction)="onAction($event)"></aur-mat-table>
-<p *ngIf="lastAction">Последнее действие (без навигации): {{ lastAction }}</p>
+@if (lastAction) {
+  <p>Последнее действие (без навигации): {{ lastAction }}</p>
+}

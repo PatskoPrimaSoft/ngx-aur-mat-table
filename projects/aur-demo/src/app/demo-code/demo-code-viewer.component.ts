@@ -22,20 +22,27 @@ type Tab = 'ts' | 'html' | 'scss';
   template: `
     <div class="demo-code">
       <div class="demo-code__bar">
-        <button type="button"
-                *ngFor="let t of tabs"
-                class="demo-code__tab"
-                [class.demo-code__tab--active]="t === active"
-                (click)="select(t)">{{ t | uppercase }}</button>
+        @for (t of tabs; track t) {
+          <button type="button"
+            class="demo-code__tab"
+            [class.demo-code__tab--active]="t === active"
+            (click)="select(t)">{{ t | uppercase }}</button>
+        }
         <span class="demo-code__spacer"></span>
         <button type="button" class="demo-code__copy" (click)="copy()">Copy</button>
       </div>
 
-      <p *ngIf="loading" class="demo-code__msg">Loading…</p>
-      <p *ngIf="error" class="demo-code__msg demo-code__msg--err">{{ error }}</p>
-      <pre *ngIf="!loading && !error"><code class="hljs" [innerHTML]="highlighted"></code></pre>
+      @if (loading) {
+        <p class="demo-code__msg">Loading…</p>
+      }
+      @if (error) {
+        <p class="demo-code__msg demo-code__msg--err">{{ error }}</p>
+      }
+      @if (!loading && !error) {
+        <pre><code class="hljs" [innerHTML]="highlighted"></code></pre>
+      }
     </div>
-  `,
+    `,
   styles: [`
     .demo-code { margin-top: 16px; }
     .demo-code__bar { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; }
