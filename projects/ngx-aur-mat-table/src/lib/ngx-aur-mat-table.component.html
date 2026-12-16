@@ -200,7 +200,7 @@
                       }
                     </div>
                   }
-                  @if (selectionProvider.selection.hasValue() && tableConfig?.selectionCfg?.actions) {
+                  @if (selectionProvider.selection.hasValue() && tableConfig.selectionCfg?.actions) {
                     <div>
                       @for (action of tableConfig.selectionCfg!.actions; track action) {
                         @if (action.visible !== false) {
@@ -559,7 +559,7 @@
       <mat-paginator [ngClass]="{'hidePaginator': isTableBodyHide}"
         [pageSizeOptions]="paginationProvider.sizes"
         [pageSize]="paginationProvider.size"
-        [style]="tableConfig?.paginationCfg?.style"
+        [style]="tableConfig.paginationCfg?.style"
         [length]="paginatorState?.length"
         [pageIndex]="paginatorState?.pageIndex"
         (page)="onPageChangeInternal($event)"

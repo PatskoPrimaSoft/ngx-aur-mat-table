@@ -73,8 +73,8 @@ export class SimpleTableComponent {
   }
   
   tableData: Customer[] = [
-    new Customer('Steave', 30),
-    new Customer('Jack', 22)
+    { name: 'Steve', age: 30 },
+    { name: 'Jack', age: 22 }
   ];
 }
 
