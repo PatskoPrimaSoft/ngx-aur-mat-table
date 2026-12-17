@@ -1,6 +1,7 @@
 # Переход на ngx-aur-mat-table 21.0.0
 
-Обновите Angular и CLI до 21.2.x, Material и CDK до 21.2.x, RxJS до 7.8.x.
+Для приложения нужны Angular `^21.2.27`, Material и CDK `^21.2.14` и RxJS `^7.8.0`.
+Контрольная сборка библиотеки использует Angular CLI 21.2.33 и ng-packagr 21.2.7.
 Для workspace используйте Node.js 22.12+ из ветки 22 и TypeScript 5.9.3.
 При переходе через несколько версий запускайте миграции Angular и Material
 последовательно для каждого major. Обновляйте зависимости таблицы и Angular
